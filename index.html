@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bobina Cavo">
+    <meta name="theme-color" content="#1E40AF">
+    <title>Calcolatore Bobina Cavo</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔌</text></svg>">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F0F4F8;
+            color: #1E293B;
+            min-height: 100dvh;
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+            -webkit-text-size-adjust: 100%;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+            color: #fff;
+            padding: calc(env(safe-area-inset-top, 12px) + 12px) 1rem 1.1rem;
+            text-align: center;
+        }
+        header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+        header p { font-size: 0.85rem; opacity: 0.85; margin-top: 0.15rem; }
+
+        .container { max-width: 460px; margin: 0 auto; padding: 0 0.85rem; }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.15rem;
+            margin-top: 0.85rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03);
+        }
+
+        .diagram-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.5rem;
+        }
+
+        .diagram-wrapper { display: flex; justify-content: center; }
+        .diagram-wrapper svg { width: 100%; max-width: 340px; height: auto; }
+
+        .input-group { margin-bottom: 0.9rem; }
+        .input-group:last-of-type { margin-bottom: 0.5rem; }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px; height: 26px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            margin-right: 0.45rem;
+            flex-shrink: 0;
+        }
+        .letter-a { background: #FEE2E2; color: #DC2626; }
+        .letter-b { background: #FFEDD5; color: #EA580C; }
+        .letter-c { background: #DCFCE7; color: #16A34A; }
+        .letter-d { background: #F3E8FF; color: #7C3AED; }
+        .letter-e { background: #CFFAFE; color: #0891B2; }
+
+        .hint {
+            display: block;
+            font-size: 0.78rem;
+            color: #94A3B8;
+            font-weight: 400;
+            margin: 0 0 0.3rem 2.2rem;
+            line-height: 1.3;
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            margin-left: 2.2rem;
+        }
+        .input-wrap input {
+            flex: 1;
+            padding: 0.7rem 0.75rem;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-family: inherit;
+            color: #1E293B;
+            background: #FAFBFC;
+            transition: border-color 0.15s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .input-wrap input::placeholder { color: #CBD5E1; }
+        .input-wrap input:focus { outline: none; border-color: #3B82F6; background: #fff; }
+        .input-wrap input.invalid { border-color: #F87171; }
+        .input-wrap .unit {
+            font-size: 0.85rem;
+            color: #94A3B8;
+            font-weight: 600;
+            margin-left: 0.4rem;
+            min-width: 28px;
+        }
+
+        .btn-calc {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            margin-top: 0.4rem;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s, opacity 0.08s;
+        }
+        .btn-calc:active { transform: scale(0.97); opacity: 0.9; }
+
+        .error-box {
+            font-size: 0.82rem;
+            color: #DC2626;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+            margin-top: 0.6rem;
+            display: none;
+            line-height: 1.35;
+        }
+        .error-box.show { display: block; }
+
+        .results { display: none; }
+        .results.show { display: block; }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 0.9rem;
+            border-radius: 12px;
+            margin-bottom: 0.6rem;
+        }
+        .result-item:last-of-type { margin-bottom: 0; }
+
+        .res-max { background: #EFF6FF; border: 1px solid #BFDBFE; }
+        .res-rec { background: #F0FDF4; border: 1px solid #BBF7D0; }
+
+        .result-label { font-size: 0.82rem; color: #475569; font-weight: 500; line-height: 1.25; }
+        .result-sub { font-size: 0.72rem; color: #94A3B8; margin-top: 0.1rem; }
+
+        .result-val { font-size: 1.45rem; font-weight: 800; white-space: nowrap; }
+        .res-max .result-val { color: #1D4ED8; }
+        .res-rec .result-val { color: #059669; }
+        .result-unit { font-size: 0.85rem; font-weight: 600; margin-left: 0.15rem; }
+
+        .note {
+            font-size: 0.72rem;
+            color: #94A3B8;
+            text-align: center;
+            margin-top: 0.7rem;
+            line-height: 1.35;
+        }
+
+        .formula-toggle {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .formula-toggle button {
+            background: none;
+            border: none;
+            color: #64748B;
+            font-size: 0.78rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .formula-box {
+            display: none;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .formula-box.show { display: block; }
+        .formula-box code {
+            display: block;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 0.82rem;
+            color: #1E293B;
+            margin: 0.4rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem 1rem 0.5rem;
+            font-size: 0.7rem;
+            color: #CBD5E1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Calcolatore Bobina Cavo</h1>
+    <p>Calcola quanti metri di cavo entrano nella bobina</p>
+</header>
+
+<main class="container">
+
+    <div class="card" style="padding: 0.85rem 0.6rem;">
+        <p class="diagram-title" style="padding-left: 0.55rem;">Sezione della bobina</p>
+        <div class="diagram-wrapper">
+            <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" aria-label="Schema bobina cavo con quote A, B, C, D, E">
+                <!-- Reel cross-section -->
+                <!-- Left flange -->
+                <rect x="68" y="38" width="14" height="184" rx="2" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1"/>
+                <!-- Right flange -->
+                <rect x="228" y="38" width="14" height="184" rx="2" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1"/>
+                <!-- Barrel -->
+                <rect x="82" y="104" width="146" height="52" rx="2" fill="#D1D5DB" stroke="#94A3B8" stroke-width="1"/>
+
+                <!-- Winding areas -->
+                <rect x="82" y="38" width="146" height="66" rx="1" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.75" stroke-dasharray="3,2"/>
+                <rect x="82" y="156" width="146" height="66" rx="1" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.75" stroke-dasharray="3,2"/>
+
+                <!-- Cable circles in winding area (decorative) -->
+                <circle cx="100" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="116" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="132" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="148" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="164" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="180" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="196" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="212" cy="62" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="108" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="124" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="140" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="156" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="172" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="188" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="204" cy="78" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="116" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="132" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="148" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="164" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="180" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="196" cy="94" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+
+                <!-- Bottom winding circles -->
+                <circle cx="100" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="116" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="132" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="148" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="164" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="180" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="196" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="212" cy="198" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="108" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="124" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="140" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="156" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="172" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="188" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="204" cy="182" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="116" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="132" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="148" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="164" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="180" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+                <circle cx="196" cy="166" r="7" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+
+                <!-- Dimension A — flange diameter (left side) -->
+                <line x1="42" y1="42" x2="42" y2="218" stroke="#DC2626" stroke-width="1.5"/>
+                <polygon points="42,38 38,46 46,46" fill="#DC2626"/>
+                <polygon points="42,222 38,214 46,214" fill="#DC2626"/>
+                <line x1="42" y1="38" x2="65" y2="38" stroke="#DC2626" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <line x1="42" y1="222" x2="65" y2="222" stroke="#DC2626" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <rect x="22" y="121" width="20" height="18" rx="4" fill="#FEE2E2"/>
+                <text x="32" y="134" fill="#DC2626" font-size="13" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">A</text>
+
+                <!-- Dimension B — barrel diameter (right side) -->
+                <line x1="262" y1="108" x2="262" y2="152" stroke="#EA580C" stroke-width="1.5"/>
+                <polygon points="262,104 258,112 266,112" fill="#EA580C"/>
+                <polygon points="262,156 258,148 266,148" fill="#EA580C"/>
+                <line x1="245" y1="104" x2="262" y2="104" stroke="#EA580C" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <line x1="245" y1="156" x2="262" y2="156" stroke="#EA580C" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <rect x="253" y="121" width="20" height="18" rx="4" fill="#FFEDD5"/>
+                <text x="263" y="134" fill="#EA580C" font-size="13" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">B</text>
+
+                <!-- Dimension C — traverse width (bottom) -->
+                <line x1="86" y1="244" x2="224" y2="244" stroke="#16A34A" stroke-width="1.5"/>
+                <polygon points="82,244 90,240 90,248" fill="#16A34A"/>
+                <polygon points="228,244 220,240 220,248" fill="#16A34A"/>
+                <line x1="82" y1="225" x2="82" y2="244" stroke="#16A34A" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <line x1="228" y1="225" x2="228" y2="244" stroke="#16A34A" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <rect x="145" y="235" width="20" height="18" rx="4" fill="#DCFCE7"/>
+                <text x="155" y="248" fill="#16A34A" font-size="13" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">C</text>
+
+                <!-- Dimension D — cable diameter (labeled circle) -->
+                <circle cx="212" cy="94" r="7" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2"/>
+                <line x1="218" y1="88" x2="236" y2="76" stroke="#7C3AED" stroke-width="1"/>
+                <rect x="231" y="67" width="20" height="18" rx="4" fill="#F3E8FF"/>
+                <text x="241" y="80" fill="#7C3AED" font-size="13" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">D</text>
+
+                <!-- Dimension E — edge clearance (top-right area) -->
+                <line x1="218" y1="42" x2="218" y2="52" stroke="#0891B2" stroke-width="1.5"/>
+                <polygon points="218,38 215,44 221,44" fill="#0891B2"/>
+                <polygon points="218,55 215,49 221,49" fill="#0891B2"/>
+                <line x1="218" y1="38" x2="230" y2="38" stroke="#0891B2" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <line x1="218" y1="55" x2="230" y2="55" stroke="#0891B2" stroke-width="0.7" stroke-dasharray="2,2"/>
+                <rect x="275" y="35" width="19" height="18" rx="4" fill="#CFFAFE"/>
+                <text x="284" y="48" fill="#0891B2" font-size="13" font-weight="700" text-anchor="middle" font-family="-apple-system, sans-serif">E</text>
+                <line x1="224" y1="46" x2="275" y2="44" stroke="#0891B2" stroke-width="0.7" stroke-dasharray="2,2"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="input-group">
+            <label><span class="letter letter-a">A</span> Diametro flangia</label>
+            <span class="hint">Diametro esterno delle sponde laterali</span>
+            <div class="input-wrap">
+                <input type="text" id="inA" inputmode="decimal" placeholder="es. 50" autocomplete="off">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="letter letter-b">B</span> Diametro tamburo</label>
+            <span class="hint">Diametro del cilindro centrale (nucleo)</span>
+            <div class="input-wrap">
+                <input type="text" id="inB" inputmode="decimal" placeholder="es. 20" autocomplete="off">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="letter letter-c">C</span> Larghezza interna</label>
+            <span class="hint">Distanza tra le due sponde (larghezza utile)</span>
+            <div class="input-wrap">
+                <input type="text" id="inC" inputmode="decimal" placeholder="es. 30" autocomplete="off">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="letter letter-d">D</span> Diametro cavo</label>
+            <span class="hint">Diametro esterno del cavo da avvolgere</span>
+            <div class="input-wrap">
+                <input type="text" id="inD" inputmode="decimal" placeholder="es. 10" autocomplete="off">
+                <span class="unit">mm</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="letter letter-e">E</span> Margine bordo</label>
+            <span class="hint">Distanza tra il cavo e il bordo della flangia (opzionale)</span>
+            <div class="input-wrap">
+                <input type="text" id="inE" inputmode="decimal" placeholder="0" value="0" autocomplete="off">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+
+        <button class="btn-calc" id="btnCalc">CALCOLA</button>
+        <div class="error-box" id="errBox"></div>
+    </div>
+
+    <div class="card results" id="results">
+        <div class="result-item res-max">
+            <div>
+                <div class="result-label">Capacit&agrave; massima</div>
+                <div class="result-sub">Valore teorico</div>
+            </div>
+            <div>
+                <span class="result-val" id="resMax">0</span><span class="result-unit"> m</span>
+            </div>
+        </div>
+        <div class="result-item res-rec">
+            <div>
+                <div class="result-label">Capacit&agrave; consigliata</div>
+                <div class="result-sub">80% &mdash; tiene conto dell'avvolgimento manuale</div>
+            </div>
+            <div>
+                <span class="result-val" id="resRec">0</span><span class="result-unit"> m</span>
+            </div>
+        </div>
+
+        <p class="note">
+            L'avvolgimento manuale non &egrave; perfetto: il valore consigliato prevede
+            un margine di sicurezza del 20&percnt;.
+        </p>
+
+        <div class="formula-toggle">
+            <button id="togFormula">Mostra formula utilizzata</button>
+        </div>
+        <div class="formula-box" id="formulaBox">
+            <span>Formula della capacit&agrave;:</span>
+            <code>L = &pi; &times; C &times; ((A &minus; 2E)&sup2; &minus; B&sup2;) &frasl; (4 &times; D&sup2;)</code>
+            <span>L in mm &rarr; diviso 1000 per ottenere i metri.</span>
+        </div>
+    </div>
+</main>
+
+<footer>Calcolatore bobina cavo &mdash; uso gratuito, nessun dato raccolto.</footer>
+
+<script>
+(function () {
+    var ids = ['inA', 'inB', 'inC', 'inD', 'inE'];
+    var fields = {};
+    ids.forEach(function (id) { fields[id] = document.getElementById(id); });
+
+    var errBox = document.getElementById('errBox');
+    var results = document.getElementById('results');
+    var resMax = document.getElementById('resMax');
+    var resRec = document.getElementById('resRec');
+
+    function parseNum(el) {
+        var v = el.value.replace(',', '.').trim();
+        return v === '' ? NaN : Number(v);
+    }
+
+    function showErr(msg) {
+        errBox.textContent = msg;
+        errBox.classList.add('show');
+        results.classList.remove('show');
+    }
+    function hideErr() { errBox.classList.remove('show'); }
+
+    function clearInvalid() {
+        ids.forEach(function (id) { fields[id].classList.remove('invalid'); });
+    }
+
+    function markInvalid(id) { fields[id].classList.add('invalid'); }
+
+    function calculate() {
+        clearInvalid();
+        hideErr();
+
+        var A = parseNum(fields.inA) * 10;
+        var B = parseNum(fields.inB) * 10;
+        var C = parseNum(fields.inC) * 10;
+        var D = parseNum(fields.inD);
+        var raw = fields.inE.value.replace(',', '.').trim();
+        var E = (raw === '' ? 0 : Number(raw)) * 10;
+
+        var missing = [];
+        if (isNaN(A)) { missing.push('inA'); }
+        if (isNaN(B)) { missing.push('inB'); }
+        if (isNaN(C)) { missing.push('inC'); }
+        if (isNaN(D)) { missing.push('inD'); }
+        if (isNaN(E)) { missing.push('inE'); }
+
+        if (missing.length) {
+            missing.forEach(markInvalid);
+            showErr('Compila tutti i campi con valori numerici.');
+            return;
+        }
+
+        if (A <= 0) { markInvalid('inA'); showErr('Il diametro flangia (A) deve essere maggiore di zero.'); return; }
+        if (B <= 0) { markInvalid('inB'); showErr('Il diametro tamburo (B) deve essere maggiore di zero.'); return; }
+        if (C <= 0) { markInvalid('inC'); showErr('La larghezza interna (C) deve essere maggiore di zero.'); return; }
+        if (D <= 0) { markInvalid('inD'); showErr('Il diametro cavo (D) deve essere maggiore di zero.'); return; }
+        if (E < 0)  { markInvalid('inE'); showErr('Il margine bordo (E) non può essere negativo.'); return; }
+
+        var effA = A - 2 * E;
+
+        if (effA <= B) {
+            markInvalid('inA'); markInvalid('inB'); markInvalid('inE');
+            showErr('Il diametro flangia (A) meno il doppio del margine (2×E) deve essere maggiore del diametro tamburo (B).');
+            return;
+        }
+        if (B >= A) {
+            markInvalid('inA'); markInvalid('inB');
+            showErr('Il diametro flangia (A) deve essere maggiore del diametro tamburo (B).');
+            return;
+        }
+        if (D > C) {
+            markInvalid('inD'); markInvalid('inC');
+            showErr('Il diametro cavo (D) non può essere maggiore della larghezza interna (C).');
+            return;
+        }
+
+        var lengthMm = Math.PI * C * (effA * effA - B * B) / (4 * D * D);
+        var lengthM = lengthMm / 1000;
+        var rec = lengthM * 0.8;
+
+        function fmt(n) {
+            if (n >= 1000) {
+                return Math.round(n).toLocaleString('it-IT');
+            }
+            return n < 10 ? n.toFixed(1).replace('.', ',') : Math.round(n).toLocaleString('it-IT');
+        }
+
+        resMax.textContent = fmt(lengthM);
+        resRec.textContent = fmt(rec);
+        results.classList.add('show');
+        results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('btnCalc').addEventListener('click', calculate);
+
+    ids.forEach(function (id) {
+        fields[id].addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                var idx = ids.indexOf(id);
+                if (idx < ids.length - 1) {
+                    fields[ids[idx + 1]].focus();
+                } else {
+                    fields[id].blur();
+                    calculate();
+                }
+            }
+        });
+        fields[id].addEventListener('input', function () {
+            fields[id].classList.remove('invalid');
+        });
+    });
+
+    document.getElementById('togFormula').addEventListener('click', function () {
+        var box = document.getElementById('formulaBox');
+        var open = box.classList.toggle('show');
+        this.textContent = open ? 'Nascondi formula' : 'Mostra formula utilizzata';
+    });
+})();
+</script>
+</body>
+</html>
