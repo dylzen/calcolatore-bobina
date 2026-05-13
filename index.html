@@ -405,7 +405,7 @@
         <div class="result-item res-rec">
             <div>
                 <div class="result-label">Capacit&agrave; consigliata</div>
-                <div class="result-sub">80% &mdash; tiene conto dell'avvolgimento manuale</div>
+                <div class="result-sub">95% &mdash; tiene conto dell'avvolgimento manuale</div>
             </div>
             <div>
                 <span class="result-val" id="resRec">0</span><span class="result-unit"> m</span>
@@ -414,7 +414,7 @@
 
         <p class="note">
             L'avvolgimento manuale non &egrave; perfetto: il valore consigliato prevede
-            un margine di sicurezza del 20&percnt;.
+            un margine di sicurezza del 5&percnt;.
         </p>
 
         <div class="formula-toggle">
@@ -422,7 +422,7 @@
         </div>
         <div class="formula-box" id="formulaBox">
             <span>Formula della capacit&agrave;:</span>
-            <code>L = &pi; &times; C &times; ((A &minus; 2E)&sup2; &minus; B&sup2;) &frasl; (4 &times; D&sup2;)</code>
+            <code>L = &pi; &times; C &times; ((A &minus; 2E)&sup2; &minus; B&sup2;) &frasl; (2&radic;3 &times; D&sup2;)</code>
             <span>L in mm &rarr; diviso 1000 per ottenere i metri.</span>
         </div>
     </div>
@@ -507,9 +507,9 @@
             return;
         }
 
-        var lengthMm = Math.PI * C * (effA * effA - B * B) / (4 * D * D);
+        var lengthMm = Math.PI * C * (effA * effA - B * B) / (2 * Math.sqrt(3) * D * D);
         var lengthM = lengthMm / 1000;
-        var rec = lengthM * 0.8;
+        var rec = lengthM * 0.95;
 
         function fmt(n) {
             if (n >= 1000) {
