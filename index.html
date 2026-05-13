@@ -404,8 +404,8 @@
         </div>
         <div class="result-item res-rec">
             <div>
-                <div class="result-label">Capacit&agrave; consigliata</div>
-                <div class="result-sub">95% &mdash; tiene conto dell'avvolgimento manuale</div>
+                <div class="result-label">Stima realistica</div>
+                <div class="result-sub">Tiene conto dell'avvolgimento manuale</div>
             </div>
             <div>
                 <span class="result-val" id="resRec">0</span><span class="result-unit"> m</span>
@@ -413,8 +413,8 @@
         </div>
 
         <p class="note">
-            L'avvolgimento manuale non &egrave; perfetto: il valore consigliato prevede
-            un margine di sicurezza del 5&percnt;.
+            L'avvolgimento manuale non &egrave; perfetto: la stima realistica prevede
+            un margine di sicurezza del 5–7&percnt;.
         </p>
 
         <div class="formula-toggle">
@@ -509,7 +509,8 @@
 
         var lengthMm = Math.PI * C * (effA * effA - B * B) / (2 * Math.sqrt(3) * D * D);
         var lengthM = lengthMm / 1000;
-        var rec = lengthM * 0.95;
+        var recLow = lengthM * 0.93;
+        var recHigh = lengthM * 0.95;
 
         function fmt(n) {
             if (n >= 1000) {
@@ -519,7 +520,7 @@
         }
 
         resMax.textContent = fmt(lengthM);
-        resRec.textContent = fmt(rec);
+        resRec.textContent = fmt(recLow) + ' – ' + fmt(recHigh);
         results.classList.add('show');
         results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
